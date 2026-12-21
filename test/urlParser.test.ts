@@ -45,6 +45,18 @@ describe("getStartTimeFromUrl", () => {
         expect(getStartTimeFromUrl("https://youtu.be/dQw4w9WgXcQ?t=1m3s")).toBe(63);
     });
 
+    it("parses start on an embed url", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/embed/dQw4w9WgXcQ?start=123")).toBe(123);
+    });
+
+    it("parses start after other parameters on an embed url", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&start=980")).toBe(980);
+    });
+
+    it("prefers t over start", () => {
+        expect(getStartTimeFromUrl("https://www.youtube.com/embed/dQw4w9WgXcQ?start=20&t=10")).toBe(10);
+    });
+
     it("works with no time", () => {
         expect(getStartTimeFromUrl("https://www.youtube.com/watch?v=dQw4w9WgXcQ")).toBe(0);
     });
