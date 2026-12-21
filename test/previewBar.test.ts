@@ -3,6 +3,8 @@
  */
 
 import PreviewBar, { PreviewBarSegment } from "../src/js-components/previewBar";
+import Config from "../src/config";
+import { ActionType, SponsorSourceType, SponsorTime } from "../src/types";
 
 describe("createChapterRenderGroups", () => {
     let previewBar: PreviewBar;
@@ -750,4 +752,53 @@ describe("createChapterRenderGroups", () => {
             }
         ]);
     });
-})
+});
+
+describe("updateChapterText when the YouTube chapter title is missing", () => {
+    const activeSegment = {
+        segment: [10, 20],
+        category: "sponsor",
+        actionType: ActionType.Skip,
+        description: "Sponsor",
+        source: SponsorSourceType.Local
+    } as SponsorTime;
+    const laterSegment = { ...activeSegment, segment: [30, 40] } as SponsorTime;
+    let previewBar: PreviewBar;
+
+    beforeEach(() => {
+        // Config is loaded from chrome.storage, which jsdom does not have
+        Config.config = { ...Config.syncDefaults };
+        Config.local = { ...Config.localDefaults };
+
+        // The chapter container exists, but the title element inside it does not
+        document.body.innerHTML = `<div class="ytp-chapter-container"><button class="ytp-chapter-title"></button></div>`;
+        previewBar = new PreviewBar(null, false, false, false, null, jest.fn(), true);
+        previewBar.chapterVote = { setVisibility: jest.fn(), setSegment: jest.fn(), getContainer: jest.fn() } as unknown as PreviewBar["chapterVote"];
+    });
+
+    it("does not throw when segment names are turned off", () => {
+        Config.config.showSegmentNameInChapterBar = false;
+        expect(() => previewBar.updateChapterText([activeSegment], [], 15)).not.toThrow();
+    });
+
+    it("does not throw while a segment is active", () => {
+        expect(() => previewBar.updateChapterText([activeSegment], [], 15)).not.toThrow();
+    });
+
+    it("does not throw when no segment is active", () => {
+        expect(() => previewBar.updateChapterText([laterSegment], [], 15)).not.toThrow();
+    });
+
+    it("does not throw when creator chapters are hidden", () => {
+        Config.config.showCreatorChapters = false;
+        expect(() => previewBar.updateChapterText([laterSegment], [], 15)).not.toThrow();
+    });
+
+    it("still shows the segment name when the title is there", () => {
+        document.body.innerHTML = `<div class="ytp-chapter-container"><button class="ytp-chapter-title"><div class="ytp-chapter-title-content">Chapter</div></button></div>`;
+        previewBar.updateChapterText([activeSegment], [], 15);
+
+        expect((document.querySelector(".sponsorChapterText") as HTMLElement).innerText).toBe("Sponsor");
+        expect((document.querySelector(".ytp-chapter-title-content:not(.sponsorChapterText)") as HTMLElement).style.display).toBe("none");
+    });
+});

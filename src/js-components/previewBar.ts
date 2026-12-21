@@ -902,7 +902,7 @@ class PreviewBar {
                 chaptersContainer.querySelector(".sponsorChapterText")?.remove();
                 const chapterTitle = chaptersContainer.querySelector(".ytp-chapter-title-content") as HTMLDivElement;
     
-                chapterTitle.style.removeProperty("display");
+                chapterTitle?.style.removeProperty("display");
                 chaptersContainer.classList.remove("sponsorblock-chapter-visible");
             }
 
@@ -955,6 +955,11 @@ class PreviewBar {
                 }
 
                 const chapterTitle = chaptersContainer.querySelector(".ytp-chapter-title-content:not(.sponsorChapterText)") as HTMLDivElement;
+                // Nothing to put the segment name next to
+                if (!chapterTitle) {
+                    chaptersContainer.classList.remove("sponsorblock-chapter-visible");
+                    return;
+                }
                 chapterTitle.style.display = "none";
 
                 const chapterCustomText = (chapterTitle.parentElement.querySelector(".sponsorChapterText") || (() => {
@@ -1005,7 +1010,7 @@ class PreviewBar {
                 chaptersContainer.querySelector(".sponsorChapterText")?.remove();
                 const chapterTitle = chaptersContainer.querySelector(".ytp-chapter-title-content") as HTMLDivElement;
 
-                chapterTitle.style.display = "none";
+                if (chapterTitle) chapterTitle.style.display = "none";
                 chaptersContainer.classList.remove("sponsorblock-chapter-visible");
 
                 const titlePrefixDot = chaptersContainer.querySelector(".ytp-chapter-title-prefix") as HTMLElement;
@@ -1016,7 +1021,7 @@ class PreviewBar {
                 chaptersContainer.querySelector(".sponsorChapterText")?.remove();
                 const chapterTitle = chaptersContainer.querySelector(".ytp-chapter-title-content") as HTMLDivElement;
 
-                chapterTitle.style.removeProperty("display");
+                chapterTitle?.style.removeProperty("display");
                 chaptersContainer.classList.remove("sponsorblock-chapter-visible");
                 
                 this.chapterVote.setVisibility(false);
