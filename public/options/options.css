@@ -546,6 +546,31 @@ input:checked + .slider:before {
     border-radius: 50%;
 }
 
+/* Backgrounds are not drawn in forced colors (high contrast) mode, so draw the switch with a border and system colors */
+@media (forced-colors: active) {
+    .slider {
+        border: 1px solid ButtonText;
+        background-color: ButtonFace;
+    }
+
+    .slider:before {
+        background-color: ButtonText;
+    }
+
+    input:checked + .slider {
+        background-color: Highlight;
+    }
+
+    input:checked + .slider:before {
+        background-color: HighlightText;
+    }
+
+    input:focus-visible + .slider {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}
+
 
 
 /* Boilerplate CSS from https://ajay.app (edited) */
