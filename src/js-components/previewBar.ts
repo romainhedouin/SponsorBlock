@@ -1164,7 +1164,9 @@ class PreviewBar {
 
             const startTime = segmentLength !== 0 ? seg.segment[0] : Math.floor(seg.segment[0]);
             const endTime = segmentLength > minSize ? seg.segment[1] : Math.ceil(seg.segment[0] + minSize);
-            if (startTime <= timeInSeconds && endTime >= timeInSeconds) {
+            // The end is exclusive so a segment doesn't match the start of the next one,
+            // except at the very end of the video
+            if (startTime <= timeInSeconds && (endTime > timeInSeconds || (endTime === timeInSeconds && endTime >= this.videoDuration))) {
                 if (segmentLength < currentSegmentLength) {
                     currentSegmentLength = segmentLength;
                     segment = seg;

@@ -751,3 +751,45 @@ describe("createChapterRenderGroups", () => {
         ]);
     });
 })
+
+describe("getSmallestSegment", () => {
+    const chapter = (start: number, end: number, description: string) => ({
+        segment: [start, end],
+        category: "chapter",
+        actionType: "chapter",
+        unsubmitted: false,
+        showLarger: false,
+        description
+    }) as PreviewBarSegment;
+
+    let previewBar: PreviewBar;
+    beforeEach(() => {
+        previewBar = new PreviewBar(null, null, null, null, null, null, true);
+        previewBar.videoDuration = 300;
+    });
+
+    const find = (time: number, segments: PreviewBarSegment[]) =>
+        (previewBar as unknown as { getSmallestSegment(t: number, s: PreviewBarSegment[]): PreviewBarSegment | null })
+            .getSmallestSegment(time, segments);
+
+    it("Returns the next chapter where one chapter ends and the next starts", () => {
+        const first = chapter(115, 133, "Cleaning multiple shoes");
+        const second = chapter(133, 143, "Dust off with dry towel");
+
+        expect(find(133, [first, second])).toBe(second);
+        expect(find(132.99, [first, second])).toBe(first);
+    });
+
+    it("Does not return the chapter that just ended as a second match", () => {
+        const first = chapter(115, 133, "Cleaning multiple shoes");
+        const second = chapter(133, 143, "Dust off with dry towel");
+
+        expect(find(133, [first, second].filter((s) => s !== second))).toBeNull();
+    });
+
+    it("Still matches a chapter ending at the end of the video", () => {
+        const last = chapter(200, 300, "Outro");
+
+        expect(find(300, [chapter(100, 200, "Middle"), last])).toBe(last);
+    });
+});
